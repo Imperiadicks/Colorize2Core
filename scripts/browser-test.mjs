@@ -5,6 +5,13 @@ import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 
 export async function browserTest(label, html, run, serve) {
+  // The isolated-world fixture supplies its own host.
+  if (html.includes('__PULSESYNC_ADDON_QUEUE__') && !html.includes('__PULSESYNC_WEB_HOST__={')) {
+    const host = `<script>window.__PULSESYNC_WEB_HOST__={apiVersion:1,capabilities:['lifecycle-v1','async-start-v1','net-per-addon-v1','typed-settings-v1'],React:{},jsxRuntime:{},jsxDevRuntime:{}};</script>`;
+    html = html.replace(/<head>/i, '<head>' + host);
+    const activation = `<script>window.fixtureLife=new AbortController();window.fixtureCleanups=new Set();window.stopFixtureCore=__PULSESYNC_ADDON_QUEUE__.pop()(__PULSESYNC_WEB_HOST__).activate({signal:fixtureLife.signal,logger:console,onCleanup(fn){fixtureCleanups.add(fn);return()=>fixtureCleanups.delete(fn)},settings:fixtureSettings,player:window.fixturePlayer});</script>`;
+    html = html.replace(/<\/body>/i, activation + '</body>');
+  }
   const artifacts = await mkdtemp(join(tmpdir(), `pulsecolor-${label}-`));
   const server = createServer(async (req, res) => {
     try {

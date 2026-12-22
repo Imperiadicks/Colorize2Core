@@ -8,7 +8,7 @@ const nativeTimeout=window.setTimeout.bind(window),nativeClearTimeout=window.cle
 window.wait=ms=>new Promise(resolve=>nativeTimeout(resolve,ms));window.timers=new Set();window.intervals=new Set();window.calls=0;window.subscribers=new Set();
 window.setTimeout=(fn,delay,...args)=>{const id=nativeTimeout(()=>{timers.delete(id);fn(...args)},delay);timers.add(id);return id};window.clearTimeout=id=>{timers.delete(id);nativeClearTimeout(id)};
 window.setInterval=(fn,delay)=>{const id=nativeInterval(fn,delay);intervals.add(id);return id};window.clearInterval=id=>{intervals.delete(id);nativeClearInterval(id)};
-window.values={useCustomColor:true,baseColor:'#cc6688',FullVibe:true,autoVibeButtonContrast:true};window.pulsesyncApi={getSettings:()=>{calls++;return{getCurrent:()=>values,onChange:fn=>{subscribers.add(fn);return()=>subscribers.delete(fn)}}}};
+window.values={useCustomColor:true,baseColor:'#cc6688',FullVibe:true,autoVibeButtonContrast:true};window.fixtureSettings={getCurrent:()=>{calls++;return values},onChange:fn=>{subscribers.add(fn);return()=>subscribers.delete(fn)}};
 window.themeCSS=${JSON.stringify(css)};
 window.enable=()=>{const style=document.createElement('style');style.id='theme';style.textContent=themeCSS;document.head.append(style)};
 </script><script>${js}</script></body></html>`
@@ -16,6 +16,10 @@ await browserTest('colorize-theme-lifecycle', html, async ({ evaluate }) => {
     assert.deepEqual(await evaluate(`(async()=>{await wait(120);return{calls,intervals:intervals.size,style:!!document.getElementById('colorize-style')}})()`), { calls:0, intervals:0, style:false })
     const enabled = await evaluate(`(async()=>{enable();await wait(250);return{style:!!document.getElementById('colorize-style'),subscriptions:subscribers.size,intervals:intervals.size,height:document.querySelector('main').style.height}})()`)
     assert.equal(enabled.style,true); assert.equal(enabled.subscriptions,1); assert.equal(enabled.intervals,1); assert.equal(enabled.height,'88.35vh')
+    await evaluate("values.FullVibe=false;subscribers.forEach(fn=>fn(values));wait(250)")
+    assert.equal(await evaluate("document.querySelector('main').style.height"),'37px')
+    await evaluate("values.FullVibe=true;subscribers.forEach(fn=>fn(values));wait(250)")
+    assert.equal(await evaluate("document.querySelector('main').style.height"),'88.35vh')
     const disabled = await evaluate(`(async()=>{document.getElementById('theme').remove();await wait(250);return{style:!!document.getElementById('colorize-style'),subscriptions:subscribers.size,intervals:intervals.size,timers:timers.size,height:document.querySelector('main').style.height,classes:document.documentElement.className,filter:document.documentElement.style.getPropertyValue('--colorize-wheel-icon-filter')}})()`)
     assert.deepEqual(disabled,{style:false,subscriptions:0,intervals:0,timers:0,height:'37px',classes:'ym-dark-theme',filter:''})
     const idle = await evaluate(`(async()=>{const before=calls;document.querySelector('button').setAttribute('src','changed');document.body.append(document.createElement('section'));history.pushState({},'','#off');subscribers.forEach(fn=>fn(values));await wait(250);return{calls:calls-before,style:!!document.getElementById('colorize-style')}})()`)

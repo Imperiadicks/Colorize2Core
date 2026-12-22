@@ -5,14 +5,36 @@ export function createRuntimeScope() {
     const frames = new Set<number>()
     const observers = new Set<MutationObserver>()
     const images = new Set<HTMLImageElement>()
-    const cleanups: Array<() => void> = []
+    const cleanups = new Set<() => void>()
     const styles = new Map<HTMLElement, Map<string, [string, string]>>()
     const scope = {
         get disposed() { return disposed },
-        cleanup(fn: unknown) { if (typeof fn === 'function') cleanups.push(fn as () => void) },
+        cleanup(fn: unknown) {
+            if (typeof fn !== 'function') return () => {}
+            const release = () => { if (cleanups.delete(release)) fn() }
+            if (disposed) fn()
+            else cleanups.add(release)
+            return release
+        },
         listen(target: EventTarget, type: string, listener: EventListener, options?: boolean | AddEventListenerOptions) {
             target.addEventListener(type, listener, options)
-            cleanups.push(() => target.removeEventListener(type, listener, options))
+            return scope.cleanup(() => target.removeEventListener(type, listener, options))
+        },
+        restoreStyle(node: HTMLElement, ...properties: string[]) {
+            const saved = styles.get(node)
+            if (!saved) return
+            for (const key of properties.length ? properties : Array.from(saved.keys())) {
+                const original = saved.get(key)
+                if (!original) continue
+                const [value, priority] = original
+                if (value) node.style.setProperty(key, value, priority)
+                else node.style.removeProperty(key)
+                saved.delete(key)
+            }
+            if (!saved.size) styles.delete(node)
+        },
+        pruneDetachedStyles() {
+            for (const node of styles.keys()) if (!node.isConnected) scope.restoreStyle(node)
         },
         rememberStyle(node: HTMLElement, ...properties: string[]) {
             let saved = styles.get(node)
@@ -50,6 +72,11 @@ export function createRuntimeScope() {
         Image: class extends Image {
             constructor(width?: number, height?: number) { super(width, height); images.add(this) }
         },
+        releaseImage(image: HTMLImageElement) {
+            images.delete(image)
+            image.onload = image.onerror = null
+            if (image.hasAttribute('src')) image.src = ''
+        },
         dispose() {
             if (disposed) return
             disposed = true
@@ -57,8 +84,10 @@ export function createRuntimeScope() {
             timeouts.forEach(id => window.clearTimeout(id))
             intervals.forEach(id => window.clearInterval(id))
             frames.forEach(id => window.cancelAnimationFrame(id))
-            images.forEach(image => { image.onload = image.onerror = null; if (!image.complete) image.src = '' })
-            for (const cleanup of cleanups.reverse()) cleanup()
+            images.forEach(image => scope.releaseImage(image))
+            for (const cleanup of Array.from(cleanups).reverse()) {
+                try { cleanup() } catch (error) { console.error('[Colorize 2] cleanup:', error) }
+            }
             for (const [node, properties] of styles) for (const [key, [value, priority]] of properties) {
                 if (value) node.style.setProperty(key, value, priority)
                 else node.style.removeProperty(key)

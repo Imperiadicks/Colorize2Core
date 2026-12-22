@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@pulsesync/addon-sdk':
+        specifier: 0.16.0
+        version: 0.16.0(react@19.3.1)(vite@8.2.2(@types/node@25.9.5)(esbuild@0.28.2))
     devDependencies:
       '@pulsesync/yamusic-types':
         specifier: ^0.0.1
@@ -188,8 +192,21 @@ packages:
   '@oxc-project/types@0.147.0':
     resolution: {integrity: sha512-IJ3s6ltHLp45S0bh7phkX+gJO7A1Wuz2EaqpAhb8WjqDwbzMiWKHhyyT42tskaWjEYXtHtVCPpnBJVT9+dcRLg==}
 
+  '@pulsesync/addon-sdk@0.16.0':
+    resolution: {integrity: sha512-Aq4P3eIG3pDu01Bx/YXGbZn2PcFJxBS3PY+dJqhD/Xy/btlINoRnuA+BNNIYYw3TLDD/qwRxp4E/g7BCGBGdIA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      react: ^19.2.0
+      vite: ^8.2.0
+    peerDependenciesMeta:
+      vite:
+        optional: true
+
   '@pulsesync/yamusic-types@0.0.1':
     resolution: {integrity: sha512-YLe3dvk2112FMUZnm/VMKvI1ThnyEEDnANmhr5phsRTvtjosHaK1Wzl0N2nipdoLQZ6ggDMt5YRhQauAUmvZng==}
+
+  '@pulsesync/yamusic-types@0.7.0':
+    resolution: {integrity: sha512-+oHKu6P2VMA4rmxcNWxlPG3PFNe6a9MADRkl5Qdcv7CfrMsq1HGcR/8uoRmzJiBpKksNo3/59/Bzr2D2QZxQsA==}
 
   '@rolldown/binding-android-arm-eabi@1.2.6':
     resolution: {integrity: sha512-b+jTcARdTiFLI6jB4a5XjTm0RWd6KcRfQj/I2356fxUZemiho9zQLxo0RtCuMDAyKcLo6cEltkgbQp6d1+sjjQ==}
@@ -411,6 +428,10 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
+
   rolldown@1.2.6:
     resolution: {integrity: sha512-vMM4q3aixf46GiF1Kok8jDPFsEpXgFWGjUHXNkNHNm+Y2adXAG2dbX91jkti3i0ZRsOlcmbuzAz1poObSHCmUA==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -557,7 +578,16 @@ snapshots:
 
   '@oxc-project/types@0.147.0': {}
 
+  '@pulsesync/addon-sdk@0.16.0(react@19.3.1)(vite@8.2.2(@types/node@25.9.5)(esbuild@0.28.2))':
+    dependencies:
+      '@pulsesync/yamusic-types': 0.7.0
+      react: 19.3.1
+    optionalDependencies:
+      vite: 8.2.2(@types/node@25.9.5)(esbuild@0.28.2)
+
   '@pulsesync/yamusic-types@0.0.1': {}
+
+  '@pulsesync/yamusic-types@0.7.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.6':
     optional: true
@@ -710,6 +740,8 @@ snapshots:
       source-map-js: 1.2.1
 
   prettier@3.9.6: {}
+
+  react@19.3.1: {}
 
   rolldown@1.2.6:
     dependencies:

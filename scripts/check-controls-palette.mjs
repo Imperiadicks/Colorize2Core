@@ -12,7 +12,7 @@ const base = await fs.readFile(root + "../Colorize-2/src/styles.css", "utf8"),
         root + "dist/31c62ba2-b6f6-4ba7-934e-39146eccfe69/script.js",
         "utf8",
     );
-const html = `<!doctype html><html class="ym-dark-theme"><head><style>${base}</style><style>main{width:650px;height:430px}button{width:60px;height:60px}svg{width:24px;height:24px}</style></head><body><main class="CommonLayout_root__WC_W1"><button id="enabled" class="VibePlayerControls_playButton__vnoer"><svg viewBox="0 0 24 24"><path d="M4 4L20 12L4 20Z"/></svg></button><button id="disabled" disabled><svg><path/></svg></button></main><script>window.values={useCustomColor:true,baseColor:'#ff0000',FullVibe:false};window.listeners=[];window.wait=ms=>new Promise(r=>setTimeout(r,ms));window.pulsesyncApi={getSettings:()=>({getCurrent:()=>values,onChange:fn=>{listeners.push(fn);return()=>{}}})};</script><script>${code}</script></body></html>`;
+const html = `<!doctype html><html class="ym-dark-theme"><head><style>${base}</style><style>main{width:650px;height:430px}button{width:60px;height:60px}svg{width:24px;height:24px}</style></head><body><main class="CommonLayout_root__WC_W1"><button id="enabled" class="VibePlayerControls_playButton__vnoer"><svg viewBox="0 0 24 24"><path d="M4 4L20 12L4 20Z"/></svg></button><button id="disabled" disabled><svg><path/></svg></button></main><script>window.values={useCustomColor:true,baseColor:'#ff0000',FullVibe:false};window.listeners=[];window.wait=ms=>new Promise(r=>setTimeout(r,ms));window.fixtureSettings={getCurrent:()=>values,onChange:fn=>{listeners.push(fn);return()=>{}}};</script><script>${code}</script></body></html>`;
 await browserTest(
     "colorize2-controls-palette",
     html,
@@ -67,7 +67,7 @@ return{iconBackground:getComputedStyle(icon).backgroundColor,filters:['WHEEL_SET
         assert.equal(focus.width, "2px");
         assert.notEqual(focus.color, focus.disabled);
         const fade = await evaluate(
-            `(async()=>{values.baseColor='#0000ff';listeners.forEach(fn=>fn(values));await wait(100);const layer=document.querySelector('.colorize-palette-background');return{count:document.querySelectorAll('.colorize-palette-background').length,opacity:layer?getComputedStyle(layer).opacity:null}})()`,
+            `(async()=>{values.baseColor='#0000ff';listeners.forEach(fn=>fn(values));const end=performance.now()+800;let state;do{await wait(25);const layer=document.querySelector('.colorize-palette-background');state={count:document.querySelectorAll('.colorize-palette-background').length,opacity:layer?getComputedStyle(layer).opacity:null};if(state.opacity!==null&&Number(state.opacity)>0&&Number(state.opacity)<1)return state}while(performance.now()<end);return state})()`,
         );
         assert.ok(fade.count > 0, JSON.stringify(fade));
         assert.ok(Number(fade.opacity) > 0 && Number(fade.opacity) < 1);

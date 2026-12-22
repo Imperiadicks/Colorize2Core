@@ -1,9 +1,12 @@
 {
   "name": "pulsesync-colorize2core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
-  "description": "Colorize2Core runtime script for the Colorize 2 theme",
+  "description": "Colorize2Core web-addon for the Colorize 2 theme",
+  "dependencies": {
+    "@pulsesync/addon-sdk": "0.16.0"
+  },
   "scripts": {
     "dev": "node ./scripts/manage.mjs dev",
     "build": "node ./scripts/manage.mjs build",
@@ -14,7 +17,10 @@
     "test:ui": "node scripts/check-controls-palette.mjs",
     "test:performance": "node scripts/check-palette-performance.mjs",
     "test:contrast": "node scripts/check-vibe-contrast.mjs",
-    "test:lifecycle": "node scripts/check-theme-lifecycle.mjs"
+    "test:lifecycle": "node scripts/check-theme-lifecycle.mjs",
+    "test:bridge": "node scripts/check-web-addon.mjs",
+    "test:background": "node scripts/check-background-regressions.mjs",
+    "test:visual": "node scripts/check-theme-visual-regressions.mjs"
   },
   "engines": {
     "node": ">=20"
